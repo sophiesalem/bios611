@@ -1,0 +1,167 @@
+---
+title: "salem_NUFORC_fun"
+output: html_document
+date: "2026-10-08"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+1. Reproduce the ranked plot we made in class for the super hero data but instead use UFO shape and show the rankings for four regions of the US: North-East, South-East, South-West, North-West
+ 
+```{r plot}
+library(tidyverse)
+library(lubridate)
+
+nuforc <- read_csv("source_data/nuforc_sightings.csv")
+
+nuforc_usa <- nuforc %>% filter(country=="USA")
+  
+nuforc_region <- nuforc_usa %>%
+  mutate(
+    shape = str_to_upper(shape),
+    state_clean=case_when(
+      city=="Milwaukee" | state=="Wisconsin" ~ "WI",
+      city=="Omaha" ~ "NE",
+      state=="West Virginia" ~ "WV",
+      state=="Montana" ~ "MT",
+      state=="Ohio" ~ "OH",
+      state=="New York" ~ "NY",
+      TRUE ~ str_to_upper(state)
+  ),
+ region = case_when(
+    state_clean %in% c("ME", "NH", "VT", "MA", "RI", "CT",
+                 "NY", "NJ", "PA") ~ "Northeast",
+    
+    state_clean %in% c("OH", "IN", "IL", "MI", "WI",
+                 "IA", "KS", "MN", "MO", "NE", "ND", "SD") ~ "Midwest",
+    
+    state_clean %in% c("DE", "FL", "GA", "MD", "NC", "SC", "VA", "DC",
+                 "WV", "AL", "KY", "MS", "TN",
+                 "AR", "LA", "OK", "TX") ~ "South",
+    
+    state_clean %in% c("AZ", "CO", "ID", "MT", "NV", "NM", "UT", "WY",
+                 "AK", "CA", "HI", "OR", "WA") ~ "West",
+    TRUE ~ NA_character_))
+
+#excludes US territories  
+nuforc_region %>% filter(is.na(region)) %>%  count(state)
+
+nuforc_clean <- nuforc_region %>% 
+  filter(!is.na(region)) %>% 
+  select(region, shape, id, summary, explanation) 
+
+nuforc_clean %>% count(region)
+
+region_counts <- nuforc_clean %>% group_by(region) %>% tally(name="total")
+
+probs <- nuforc_clean %>%
+  inner_join(region_counts, by="region") %>% 
+  group_by(shape, region, total)  %>% 
+  summarize(p=length(id)/total[[1]]) %>%
+  arrange(region,desc(p)) %>%
+  group_by(region) %>%
+  mutate(rank=seq(length(p))) %>%
+  ungroup() 
+
+nuforc_ranked <- probs %>% 
+  select(shape, region, rank)
+
+northeast <- nuforc_ranked %>% filter(region=="Northeast") %>%
+  rename(northeast_rank=rank);
+midwest <- nuforc_ranked %>% filter(region=="Midwest") %>%
+  rename(midwest_rank=rank);
+south <- nuforc_ranked %>% filter(region=="South") %>%
+  rename(south_rank=rank);
+west <- nuforc_ranked %>% filter(region=="West") %>%
+  rename(west_rank=rank);
+
+line_data <- northeast %>%
+  full_join(midwest, by = "shape") %>%
+  full_join(south, by = "shape") %>%
+  full_join(west, by = "shape") %>% 
+  select(-starts_with("region"))
+
+region_to_x <- function(g){
+  x <- c("Northeast" = -3, "Midwest" = -1, "South" = 1, "West" = 3)
+  x[g] 
+}
+
+ggplot(nuforc_ranked) +
+  geom_segment(data=line_data,aes(x=-3,xend=-1,
+                                  y=northeast_rank,
+                                  yend=midwest_rank,
+                                  color=shape),
+               show.legend = FALSE) +
+  geom_segment(data=line_data,aes(x=-1,xend=1,
+                                  y=midwest_rank,
+                                  yend=south_rank,
+                                  color=shape),
+               show.legend = FALSE) +
+  geom_segment(data=line_data,aes(x=1,xend=3,
+                                  y=south_rank,
+                                  yend=west_rank,
+                                  color=shape),
+               show.legend = FALSE) +
+  geom_rect(aes(xmin=region_to_x(region)-0.5,
+                xmax=region_to_x(region)+0.5,
+                ymin=rank-0.45,
+                ymax=rank+0.45,
+                fill=shape),
+            show.legend = FALSE) +
+  geom_text(aes(x=region_to_x(region),
+                y=rank,
+                label=shape)) +
+  scale_y_reverse(breaks = 1:25) +
+  scale_x_continuous(breaks=c(-3,-1, 1, 3),
+                     labels=c("Northeast","Midwest", "South", "West")) + 
+  theme_minimal()+
+  labs(x="Region",y="Rank", title="Are claimed UFO shapes distributed differently by region?")
+```
+
+
+2. How many rows don't have a shape listed for the sighting? Of these, how many have an empty description? Look at them and see if you could theoretically fill in the missing shape for at least some of them.
+
+In the raw data, 6,343 have no shape listed. 41 of these have no summary.
+
+Looking at some observations missing shape but containing summary, you can theoretically fill in shape. For example, I filtered to summary items containing the word "light". Reading these descriptions, light can be filled in for a lot of these rows for shape.
+
+```{r problem2}
+nuforc %>% 
+  filter(is.na(shape)) %>% 
+  count()
+
+nuforc %>% 
+  filter(is.na(shape) & is.na(summary)) %>% 
+  count()
+
+#to fill in shape
+nuforc %>% 
+  filter(is.na(shape) & !is.na(summary)) %>% 
+  select(summary, explanation) %>% 
+  filter(grepl("light", summary, ignore.case = TRUE)) %>% 
+  head(10)
+```
+
+3. Presumably sightings sometimes are reported by multiple independent people. See if you can estimate how often this happens.
+
+After parsing the date and grouping by date and city, you can see how many times a sighting is reported per city per date. For example, there were 56 reports of a sighting on Halloween 2004 in Tinley Park, IL, and 31 reports also in Tinley Park that August. There are 7,348 times where there is a date/city match with 2 or more entries.
+
+```{r problem3}
+nuforc %>% 
+  mutate(
+    DateTime = parse_date_time(
+      occurred,
+      orders = c("mdy HM", "ymd HMS", "mdy")
+    ),
+    Date = as_date(DateTime)
+  ) %>% 
+  group_by(city, Date) %>% 
+  count() %>% 
+  arrange(desc(n)) %>% 
+  filter(n>1)
+
+  
+```
+
