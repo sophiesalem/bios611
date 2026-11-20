@@ -1,0 +1,57 @@
+---
+title: "Equity in Athletics Analysis"
+author: "Sophie Salem"
+date: "11/20/2026"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, echo=FALSE, results='asis'}
+responses <- readLines("intro.txt", warn = FALSE)
+cat(responses, sep = "\n")
+```
+
+```{r, echo=FALSE, out.width="100%"}
+knitr::include_graphics("figures/eada_ranks.png")
+```
+
+```{r, echo=FALSE, results='asis'}
+responses <- readLines("fig1.txt", warn = FALSE)
+cat(responses, sep = "\n")
+```
+
+```{r, echo=FALSE, out.width="100%"}
+knitr::include_graphics("figures/eada_violin_opexp.png")
+```
+
+```{r, echo=FALSE, results='asis'}
+responses <- readLines("fig2.txt", warn = FALSE)
+cat(responses, sep = "\n")
+```
+
+```{r, echo=FALSE, out.width="100%"}
+knitr::include_graphics("figures/eada_adaboost.png")
+```
+
+```{r, echo=FALSE, results='asis'}
+responses <- readLines("fig3.txt", warn = FALSE)
+cat(responses, sep = "\n")
+```
+
+```{r, echo=FALSE, out.width="100%"}
+knitr::include_graphics("figures/eada_heatmap.png")
+```
+
+```{r, echo=FALSE, results='asis'}
+responses <- readLines("fig4.txt", warn = FALSE)
+cat(responses, sep = "\n")
+```
+
+
+```{r, echo=FALSE, results='asis'}
+responses <- readLines("conclusion.txt", warn = FALSE)
+cat(responses, sep = "\n")
+```

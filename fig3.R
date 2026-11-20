@@ -55,6 +55,7 @@ ths <- test$score %>%
 
 ths <- c(Inf, ths, -Inf)
 
+
 roc_tbl <- map_dfr(ths, function(t) {
   pred <- as.integer(test$score >= t)
   
@@ -70,6 +71,18 @@ roc_tbl <- map_dfr(ths, function(t) {
   )
 })
 
+
+auc <- with(roc_tbl, {
+  ord <- order(`False Positive Rate`)
+  
+  x <- `False Positive Rate`[ord]
+  y <- `True Positive Rate`[ord]
+  
+  sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+})
+
+print(auc)
+
 # Plot ROC curve
 p_roc <- ggplot(
   roc_tbl,
@@ -82,15 +95,23 @@ p_roc <- ggplot(
     color = "red",
     linetype = "dashed"
   ) +
+  annotate(
+    "text",
+    x = 0.65,
+    y = 0.15,
+    label = paste0("AUC = ", round(auc, 3)),
+    size = 5
+  ) +
   coord_equal() +
   labs(
-    title = "A. Does the model predict?",
+    title = "ROC",
     x = "False positive rate",
     y = "True positive rate"
   ) +
   theme_minimal(base_size = 12)
 
 p_roc
+
 
 #ice plot
 make_ice_plot <- function(feat, sample_n = 100, grid_n = 50) {

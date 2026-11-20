@@ -1,5 +1,6 @@
-This is a repo where etc etc
-Explain the dataset a bit
+This is a repo where my BIOS 611 final project lives. This project analyzes the U.S. Department of Education's Equity in Athletics Disclosure Act (EADA) data. 
+
+More about the dataset: https://ope.ed.gov/athletics/#/
 
 How to use 
 ==========
@@ -9,6 +10,6 @@ git clone <this project>
 cd <this project>
 bash start.sh
 ```
-then go to localhost::8787
-set work as your working directory
-note that my start.sh is specidic to a mac computer. to run using windows, use....
+then go to http://localhost:8787 to access the R server.
+Set "work" as your working directory to properly access the files.
+Note that my Dockerfile uses an image specific to a mac computer. You will have to make adjustments to run on windows. Set the image to rocker/verse.

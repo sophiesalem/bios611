@@ -32,7 +32,7 @@ figures/eada_adaboost.png: \
 	
 # This makes the third figure
 figures/eada_heatmap.png: \
-	derived_data/d01_eada_bin.rds \
+	derived_data/d01_eada_gap.rds \
 	fig4.R
 	Rscript fig4.R
 	
@@ -42,5 +42,10 @@ report.html: report.html \
 	figures/eada_violin_opexp.png \
 	figures/eada_adaboost.png \
 	figures/eada_heatmap.png \
-	written_responses.txt
+	intro.txt \
+	fig1.txt \
+	fig2.txt \
+	fig3.txt \
+	fig4.txt \
+	conclusion.txt
 	R -e "rmarkdown::render('report.Rmd', output_format='html_document')"
