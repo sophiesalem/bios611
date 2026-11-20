@@ -1,5 +1,6 @@
-library(haven)
 library(tidyverse)
+library(tidylog)
+library(haven)
 
 edu_data <- read_sas("source_data/eada_data/eada_2025.sas7bdat")
 
@@ -7,15 +8,16 @@ keep_sports <- c("Bskball", "Soccer", "Golf", "Tennis",
                  "Lacrsse", "Vollball", "Trckcomb", "SwimDivng")
 
 core_pat <- "^(PARTIC|OPEXPPERPART|OPEXPPERTEAM|REV|EXP|HDCOACH|ASCOACH)_(MEN|WOMEN)_(.+)$"
+
 eada_core <- edu_data %>%
   rename_with(~ str_replace(.x, "^MEN_TOTAL_HEADCOACH_", "HDCOACH_MEN_"),
               starts_with("MEN_TOTAL_HEADCOACH_")) %>%
   rename_with(~ str_replace(.x, "^WOMEN_TOTAL_HDCOACH_", "HDCOACH_WOMEN_"),
               starts_with("WOMEN_TOTAL_HDCOACH_")) %>%
   rename_with(~ str_replace(.x, "^MEN_TOTAL_ASSTCOACH_", "ASCOACH_MEN_"),
-              starts_with("MEN_TOTAL_ASSTCOACH_"))
-
-# 2. Long format: one row per school x sport x gender
+              starts_with("MEN_TOTAL_ASSTCOACH_")) %>% 
+  rename_with(~ str_replace(.x, "^WOMEN_TOTAL_ASTCOACH_",  "ASCOACH_WOMEN_"),
+            starts_with("WOMEN_TOTAL_ASTCOACH_"))
 
 eada_long <- eada_core %>%
   select(unitid, institution_name, state_cd, sector_name, classification_name,
@@ -46,8 +48,6 @@ sport_names <- c(Bskball = "Basketball", Vollball = "Volleyball",
                  Trckcomb = "Track/Field/Cross Country",
                  Lacrsse = "Lacrosse", SwimDivng = "Swimming/Diving")
 
-predictors <- c("sport", "ClassificationCode", "region", "state_cd", "sector", "size_z")
-
 eada_long <- eada_long %>%
   mutate(sport = coalesce(unname(sport_names[sport]), sport))
 
@@ -63,8 +63,9 @@ eada_gap <- eada_long %>%
          sector   = factor(sector_name),
          ClassificationCode = fct_infreq(factor(ClassificationCode)),
          region   = fct_infreq(factor(region))) %>%
-  drop_na(gap, sport, sector, ClassificationCode, region, size_z) %>%
-  filter(is.finite(gap), is.finite(size_z))
+  drop_na(gap, sport, sector, ClassificationCode, region, size_z) 
+
+predictors <- c("sport", "ClassificationCode", "region", "state_cd", "sector", "size_z")
 
 gap_bin <- eada_gap %>%
   filter(gap != 0) %>%                                   

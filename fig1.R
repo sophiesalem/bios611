@@ -33,6 +33,7 @@ rank_slope <- function(m, subtitle) {
               aes(x = 0.92, y = rank, label = sport), hjust = 1, size = 3.3) +
     geom_text(data = filter(d, gender == "WOMEN"),
               aes(x = 2.08, y = rank, label = sport), hjust = 0, size = 3.3) +
+    scale_colour_viridis_d(option = "D")+
     scale_y_reverse(breaks = 1:n_distinct(d$sport)) +
     scale_x_continuous(breaks = c(1, 2), labels = c("Men", "Women"), limits = c(-0.2, 3.2)) +
     labs(title = m, subtitle = subtitle, x = NULL, y = "Rank") +
