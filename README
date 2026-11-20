@@ -1,0 +1,14 @@
+This is a repo where etc etc
+Explain the dataset a bit
+
+How to use 
+==========
+This is a Dockerized project. You can start this project on a mac or linux machine:
+```
+git clone <this project>
+cd <this project>
+bash start.sh
+```
+then go to localhost::8787
+set work as your working directory
+note that my start.sh is specidic to a mac computer. to run using windows, use....
