@@ -2,6 +2,12 @@ library(tidyverse)
 library(patchwork)
 
 eada_long <- read_rds("derived_data/d01_eada_long.rds")
+
+team_counts <- eada_long %>%
+  filter(PARTIC > 0) %>%
+  group_by(gender, sport) %>%
+  summarise(n = n_distinct(unitid), .groups = "drop")
+
 metric_tbl <- eada_long %>%
   group_by(gender, sport) %>%
   summarise(
@@ -13,12 +19,13 @@ metric_tbl <- eada_long %>%
   pivot_longer(-c(gender, sport), names_to = "metric", values_to = "value")
 
 rank_slope <- function(m, subtitle) {
-  d <- metric_tbl %>%
-    filter(metric == m) %>%
-    group_by(gender) %>%
-    mutate(rank = rank(-value, ties.method = "first")) %>%
-    ungroup()
-  
+    d <- metric_tbl %>%
+      filter(metric == m) %>%
+      left_join(team_counts, by = c("gender", "sport")) %>%
+      group_by(gender) %>%
+      mutate(rank = rank(-value, ties.method = "first")) %>%
+      ungroup()
+    
   lines <- d %>% select(sport, gender, rank) %>%
     pivot_wider(names_from = gender, values_from = rank)
   
@@ -30,9 +37,16 @@ rank_slope <- function(m, subtitle) {
                aes(x = if_else(gender == "MEN", 1, 2), y = rank, colour = sport),
                size = 2.5, show.legend = FALSE) +
     geom_text(data = filter(d, gender == "MEN"),
-              aes(x = 0.92, y = rank, label = sport), hjust = 1, size = 3.3) +
+              aes(x = 0.92, y = rank,
+                  label = paste0(str_wrap(sport, width = 18),
+                                 "\n(n=", n, ")")),
+              hjust = 1, size = 3.0, lineheight = 0.9) +
+    
     geom_text(data = filter(d, gender == "WOMEN"),
-              aes(x = 2.08, y = rank, label = sport), hjust = 0, size = 3.3) +
+              aes(x = 2.08, y = rank,
+                  label = paste0(str_wrap(sport, width = 18),
+                                 "\n(n=", n, ")")),
+              hjust = 0, size = 3.0, lineheight = 0.9) +
     scale_colour_viridis_d(option = "D")+
     scale_y_reverse(breaks = 1:n_distinct(d$sport)) +
     scale_x_continuous(breaks = c(1, 2), labels = c("Men", "Women"), limits = c(-0.2, 3.2)) +
