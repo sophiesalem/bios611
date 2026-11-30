@@ -58,7 +58,7 @@ fig1 <- (rank_slope("Total revenue", "Ranked by sum across schools") |
            rank_slope("Total expenses", "Ranked by sum across schools") |
            rank_slope("Median operating expense per participant",
                       "Ranked by median across teams")) +
-  plot_annotation(title = "How do sports rank across gender?")
+  plot_annotation(title = "Figure 1: How do sports rank across gender?")
 
 fig1
 ggsave("figures/eada_ranks.png", fig1, width = 16, height = 5.5, dpi = 300)

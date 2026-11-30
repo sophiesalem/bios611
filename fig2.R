@@ -18,7 +18,7 @@ fig2 <- ggplot(gap_plot_df, aes(sport_lab, gap, fill = sector_name)) +
   scale_fill_brewer(palette = "Accent")+
   labs(x = NULL, fill = NULL,
        y = "log(women / men) operating expense per participant",
-       title = "Within-school gender gap in operating expense per participant",
+       title = "Figure 2: Within-school gender gap in operating expense per participant",
        subtitle = "White dots are medians") +
   theme_minimal(base_size = 12) +
   theme(legend.position = "bottom")

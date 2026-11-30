@@ -166,7 +166,8 @@ make_ice_plot <- function(feat, sample_n = 100, grid_n = 50) {
 
 make_ice_plot("size_z")
 
-fig_ada <- p_roc | make_ice_plot("size_z")
+fig_ada <- (p_roc | make_ice_plot("size_z")) + plot_annotation(title = "Figure 3: AdaBoost")
+
 fig_ada
 
 ggsave("figures/eada_adaboost.png", fig_ada, width = 12, height = 6, dpi = 300)

@@ -16,7 +16,7 @@ fig4 <- eada_gap %>%
   scale_fill_gradient2(midpoint = 0.5, low = "#0072B2", mid = "white", high = "#D55E00",
                        labels = scales::percent, name = "Women's\nspending higher") +
   labs(x = NULL, y = NULL,
-       title = "Share of school-sports where women's spending per athlete is higher") +
+       title = "Figure 4: Share of school-sports where women's spending per athlete is higher") +
   theme_minimal(base_size = 12)
 
 fig4
