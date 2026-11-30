@@ -37,7 +37,7 @@ figures/eada_heatmap.png: \
 	Rscript fig4.R
 	
 #This makes the final report
-report.html: report.html \
+report.html: report.Rmd \
 	figures/eada_ranks.png \
 	figures/eada_violin_opexp.png \
 	figures/eada_adaboost.png \

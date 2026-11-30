@@ -9,14 +9,14 @@ output: html_document
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-Introduction
+## Introduction
 
 ```{r, echo=FALSE, results='asis'}
 responses <- readLines("intro.txt", warn = FALSE)
 cat(responses, sep = "\n")
 ```
 
-Analysis
+## Analysis
 ```{r, echo=FALSE, out.width="100%"}
 knitr::include_graphics("figures/eada_ranks.png")
 ```
@@ -53,7 +53,7 @@ responses <- readLines("fig4.txt", warn = FALSE)
 cat(responses, sep = "\n")
 ```
 
-Conclusion
+## Conclusion
 ```{r, echo=FALSE, results='asis'}
 responses <- readLines("conclusion.txt", warn = FALSE)
 cat(responses, sep = "\n")
