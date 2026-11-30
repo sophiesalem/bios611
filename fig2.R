@@ -15,6 +15,7 @@ fig2 <- ggplot(gap_plot_df, aes(sport_lab, gap, fill = sector_name)) +
                shape = 21, fill = "white", size = 2.5,
                position = position_dodge(0.9)) +
   scale_x_discrete(guide = guide_axis(n.dodge = 2)) +
+  scale_fill_brewer(palette = "Accent")+
   labs(x = NULL, fill = NULL,
        y = "log(women / men) operating expense per participant",
        title = "Within-school gender gap in operating expense per participant",
