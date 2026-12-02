@@ -30,7 +30,7 @@ figures/eada_adaboost.png: \
 	fig3.R
 	Rscript fig3.R
 	
-# This makes the third figure
+# This makes the fourth figure
 figures/eada_heatmap.png: \
 	derived_data/d01_eada_gap.rds \
 	fig4.R
