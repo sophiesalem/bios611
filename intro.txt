@@ -1,3 +1,3 @@
 For my project, I chose to analyze a dataset published by the Department of Education on equity in athletics. I downloaded the combined 2024-2025 academic year data. This dataset contains thousands of variables on athletics and has one row per institution. To begin my analysis, I subset my data, derived analytic variables, and transformed my data from wide to long.
 
-This analysis will focus on 4-year Division I, Division II, and Division III institutions. I kept only sports where both men and women have collegiate teams. My main goal of the analysis was to investigate differences expenses and revenue by gender, sector, division, and region.
+This analysis will focus on 4-year Division I, Division II, and Division III institutions. The dataset is narrowed down to sports where both men and women have collegiate teams. This analysis will investigate differences in expenses and revenues by gender, sector, division, and other demographic variables.
