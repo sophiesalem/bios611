@@ -15,3 +15,5 @@ Then go to http://localhost:8787 to access the R server, using the password in s
 
 Set "work" as your working directory to properly access the files.
 Note that my Dockerfile uses an image specific to a MacOS computer. You will have to make adjustments to run on Windows. I suggest setting the image to rocker/verse.
+
+To make the final report, go to the terminal within the R server (making sure the directory is set to work) and submit the command "make report.html".
